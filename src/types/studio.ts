@@ -8,6 +8,7 @@ export type ModuleId =
   | 'dialogue'
   | 'composition'
   | 'story'
+  | 'creative'
   | 'exam';
 
 export type LanguageMode = 'en' | 'bn';
@@ -166,8 +167,32 @@ export interface WriterResult {
   source: 'local' | 'ai';
 }
 
+export interface CreativePackResult {
+  topic: string;
+  composition: {
+    sceneAndFraming: string;
+    lightingAndMood: string;
+    keyFocus: string;
+  };
+  dialogue: {
+    charactersAndContext: string;
+    lines: string;
+  };
+  story: {
+    hookAndSetting: string;
+    twistOrConflict: string;
+    ending: string;
+  };
+  paragraph: string;
+  formattedText: string;
+  speechText: string;
+  wordCount: number;
+  source: 'local' | 'ai';
+}
+
 export type GrammarExamTopic = 'narration' | 'voice' | 'morpheme' | 'pos' | 'verbs';
 export type ExamDifficulty = 'Junior' | 'SSC Standard' | 'HSC Advanced';
+export type ExamFormat = 'mixed' | 'mcq' | 'written';
 
 export interface ExamQuestion {
   id: string;
@@ -187,6 +212,7 @@ export interface MockExamPaper {
   id: string;
   title: string;
   difficulty: ExamDifficulty;
+  format?: ExamFormat;
   topics: GrammarExamTopic[];
   totalMarks: number;
   durationMinutes: number;
@@ -202,6 +228,15 @@ export interface GradedQuestionResult {
   isCorrect: boolean;
   earnedMarks: number;
   maxMarks: number;
+  feedback?: BilingualText;
+}
+
+export interface ExamRankSummary {
+  rankTitle: string;
+  rankTitleBn: string;
+  tierBadge: string;
+  percentile: number;
+  estimatedPosition: string;
 }
 
 export interface MockExamGradeReport {
@@ -211,6 +246,7 @@ export interface MockExamGradeReport {
   totalCount: number;
   percentage: number;
   letterGrade: string;
+  rank: ExamRankSummary;
   results: GradedQuestionResult[];
   topicBreakdown: Array<{
     topic: GrammarExamTopic;
@@ -218,6 +254,8 @@ export interface MockExamGradeReport {
     total: number;
     percentage: number;
   }>;
+  evaluationMode?: 'typed' | 'handwritten';
+  handwritingSummary?: string;
 }
 
 export interface HistoryItem {

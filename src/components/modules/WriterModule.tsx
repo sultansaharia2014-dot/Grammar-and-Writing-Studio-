@@ -2,13 +2,10 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   Copy,
   Check,
-  Volume2,
-  Square,
   Bookmark,
   BookmarkCheck,
   Sparkles,
   FileDown,
-  Loader2,
 } from 'lucide-react';
 import { LanguageMode, WriterLength, WriterResult, WriterTone } from '../../types/studio';
 import { MODULE_META, UI_COPY } from '../../i18n/labels';
@@ -23,6 +20,7 @@ import { downloadWriterPdf } from '../../utils/pdfExport';
 import { useStudioSpeaker } from '../../utils/studioSpeech';
 import { InputWell } from '../InputWell';
 import { StylusPenLoader } from '../StylusPenLoader';
+import { ReadAloudButton } from '../ReadAloudButton';
 
 function PenWritingLoadingCard({
   kind,
@@ -116,7 +114,7 @@ export function WriterModule({
   const [generatedDialogue, setGeneratedDialogue] = useState<WriterResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
-  const { speaking, loadingAudio, toggleSpeak } = useStudioSpeaker(speechRate);
+  const { speaking, loadingAudio, supported, toggleSpeak } = useStudioSpeaker(speechRate);
   const [savedFlag, setSavedFlag] = useState(false);
   const [pdfSaved, setPdfSaved] = useState(false);
 
@@ -171,7 +169,7 @@ export function WriterModule({
       const prefersReducedMotion =
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const minWaitMs = prefersReducedMotion ? 0 : kind === 'dialogue' ? 2600 : 1700;
+      const minWaitMs = prefersReducedMotion ? 0 : 250;
       const elapsed = performance.now() - startedAt;
       if (elapsed < minWaitMs) {
         await new Promise((resolve) => setTimeout(resolve, minWaitMs - elapsed));
@@ -288,7 +286,7 @@ export function WriterModule({
 
   function handleSpeak() {
     if (!result) return;
-    void toggleSpeak(`${result.title}. ${result.body}`);
+    toggleSpeak(`${result.title}. ${result.body}`);
   }
 
   function handleDownloadPdf() {
@@ -522,38 +520,15 @@ export function WriterModule({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 lg:gap-2 max-w-full">
-              <button
-                type="button"
+              <ReadAloudButton
+                speaking={speaking}
+                loading={loadingAudio}
+                supported={supported}
                 onClick={handleSpeak}
-                aria-label={speaking || loadingAudio ? 'Stop reading result aloud' : 'Listen to result'}
-                data-testid="writer-listen-btn"
-                className={`bubbly-btn inline-flex items-center gap-1.5 rounded-full px-3 lg:px-3.5 py-1.5 text-[11px] lg:text-xs font-bold border border-white cursor-pointer ${
-                  speaking || loadingAudio
-                    ? 'caramel-gloss text-white'
-                    : 'bg-white/80 hover:bg-white text-[#362419]'
-                }`}
-              >
-                {loadingAudio ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : speaking ? (
-                  <Square className="h-3.5 w-3.5" />
-                ) : (
-                  <Volume2 className="h-3.5 w-3.5 text-[#B86228]" />
-                )}
-                <span>
-                  {loadingAudio
-                    ? lang === 'bn'
-                      ? UI_COPY.loadingVoice.bn
-                      : UI_COPY.loadingVoice.en
-                    : speaking
-                      ? lang === 'bn'
-                        ? UI_COPY.stopListening.bn
-                        : UI_COPY.stopListening.en
-                      : lang === 'bn'
-                        ? UI_COPY.listen.bn
-                        : UI_COPY.listen.en}
-                </span>
-              </button>
+                lang={lang}
+                testId="writer-listen-btn"
+                ariaLabel={speaking ? `Stop reading ${kind} aloud` : `Read aloud ${kind}`}
+              />
 
               <button
                 type="button"

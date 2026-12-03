@@ -12,7 +12,24 @@ import {
   resolveDialogueSpeakers,
 } from './writerFallback';
 import { normalizeStudioSettings } from '../context/StudioPrefsContext';
-import { pickStudioMaleVoice, prepareTextForReading } from '../utils/studioSpeech';
+import {
+  REFERENCE_VOICE_SAMPLE_URL,
+  computeSpeechSynthesisParams,
+  formatExamQuestionForSpeech,
+  formatMockExamForSpeech,
+  formatMorphemeForSpeech,
+  formatPosForSpeech,
+  formatVerbForSpeech,
+  pickStudioMaleVoice,
+  prepareTextForReading,
+  sanitizeTextForSpeech,
+  splitTextIntoSpeechChunks,
+} from '../utils/studioSpeech';
+import {
+  generateLocalCreativePack,
+  formatCreativePackText,
+  formatCreativePackForSpeech,
+} from './creativePack';
 
 test('Narration: Direct -> Indirect with vocative addressing', () => {
   const res = solveNarration('Rakib said to Abdullah, "Hey, friend, I am Rakib."', 'auto');
@@ -223,13 +240,23 @@ test('Writer formal dialogue detection, speaker inference, and formal structure'
 });
 
 test('studioSpeech picks warm male English narrator voice and normalizes multi-line text for reading', () => {
+  assert.equal(
+    REFERENCE_VOICE_SAMPLE_URL,
+    '/assets/aistudio/ElevenLabs_2026-12-01T02_25_32_Alex_-_Business_Book_Narrator_pvc_s50_sim75_v4_2d0983c0.mp3',
+  );
+  const voiceParams = computeSpeechSynthesisParams(1.0);
+  assert.equal(voiceParams.pitch, 0.94);
+  assert.equal(voiceParams.rate, 0.98);
+  assert.equal(computeSpeechSynthesisParams(1.3).rate, 1.27);
+
   const chosen = pickStudioMaleVoice([
     { name: 'Samantha', lang: 'en-US' },
     { name: 'Microsoft Zira Desktop', lang: 'en-US' },
+    { name: 'Alex', lang: 'en-US' },
     { name: 'Microsoft Andrew Online (Natural) - English (United States)', lang: 'en-US' },
     { name: 'Google Deutsch', lang: 'de-DE' },
   ]);
-  assert.equal(chosen?.name, 'Microsoft Andrew Online (Natural) - English (United States)');
+  assert.equal(chosen?.name, 'Alex');
 
   const cleaned = prepareTextForReading('Introduction\n\nReading   books  helps.\nIt builds focus.');
   assert.equal(cleaned, 'Introduction. Reading books helps. It builds focus.');
@@ -237,6 +264,7 @@ test('studioSpeech picks warm male English narrator voice and normalizes multi-l
 
 import {
   ALL_GRAMMAR_TOPICS,
+  computeExamRank,
   generateLocalMockExam,
   gradeMockExam,
   normalizeExamAnswer,
@@ -256,6 +284,37 @@ test('Composition Maker generates plain prose without Introduction/Significance/
     );
     assert.ok(comp.body.includes('\n\n'));
   }
+});
+
+test('Paragraph and Composition Writer research subjects uniquely without repetitive boilerplate templates', () => {
+  const ourLifePara = generateLocalWriting({
+    kind: 'paragraph',
+    topic: 'Our Life',
+    tone: 'Exam Standard',
+    length: 'Medium',
+  });
+  assert.doesNotMatch(ourLifePara.body, /essential aspect/i);
+  assert.doesNotMatch(ourLifePara.body, /our life is an essential/i);
+  assert.match(ourLifePara.body, /choices|habits|relationships|meaningful|human existence/i);
+
+  const studentLifeComp = generateLocalWriting({
+    kind: 'composition',
+    topic: 'Student Life',
+    tone: 'Exam Standard',
+    length: 'Medium',
+  });
+  assert.doesNotMatch(studentLifeComp.body, /essential aspect/i);
+  assert.match(studentLifeComp.body, /seedtime|habits|curiosity|character/i);
+  assert.notEqual(ourLifePara.body, studentLifeComp.body);
+
+  const customAi = generateLocalWriting({
+    kind: 'paragraph',
+    topic: 'Artificial Intelligence',
+    tone: 'Academic',
+    length: 'Medium',
+  });
+  assert.doesNotMatch(customAi.body, /essential aspect/i);
+  assert.match(customAi.body, /digital literacy|engineering|ethics|productivity/i);
 });
 
 test('Story Writer builds classic stories and respects Custom exact word count', () => {
@@ -329,25 +388,155 @@ test('Grammar Mock Exam generator covers selected topics and grades answers accu
   assert.equal(report.totalMarks, 10);
   assert.equal(report.percentage, 60);
   assert.equal(report.letterGrade, 'A-');
+  assert.equal(report.rank.rankTitle, 'Solid Performer');
+  assert.ok(report.rank.tierBadge.includes('Rank B+'));
 
-  // Verify 10, 15, and 20 question counts never cap at 9 even for a single topic
+  // Verify 10, 15, 20, 30, and 50 question counts across topics & single-topic sets
   for (const topic of ALL_GRAMMAR_TOPICS) {
-    for (const count of [10, 15, 20]) {
+    for (const count of [10, 15, 20, 30, 50]) {
       const singlePaper = generateLocalMockExam({
         topics: [topic],
         difficulty: 'SSC Standard',
         count,
+        format: 'mcq',
       });
       assert.equal(singlePaper.questions.length, count, `${topic} should yield ${count} questions`);
       assert.equal(singlePaper.totalMarks, count);
+      for (const q of singlePaper.questions) {
+        assert.equal(q.type, 'mcq');
+        assert.equal(q.options?.length, 4);
+        assert.ok(q.options?.includes(q.answer));
+      }
     }
   }
 
-  const full20 = generateLocalMockExam({
+  // Verify MCQ letter grading (A/B/C/D) and Rank S / Rank D thresholds
+  const mcqPaper30 = generateLocalMockExam({
     topics: [...ALL_GRAMMAR_TOPICS],
     difficulty: 'HSC Advanced',
-    count: 20,
+    count: 30,
+    format: 'mcq',
   });
-  assert.equal(full20.questions.length, 20);
+  assert.equal(mcqPaper30.questions.length, 30);
+  const letterAnswers: Record<string, string> = {};
+  mcqPaper30.questions.forEach((q) => {
+    const optIdx = (q.options || []).indexOf(q.answer);
+    letterAnswers[q.id] = String.fromCharCode(65 + optIdx);
+  });
+  const fullScoreReport = gradeMockExam(mcqPaper30, letterAnswers);
+  assert.equal(fullScoreReport.correctCount, 30);
+  assert.equal(fullScoreReport.percentage, 100);
+  assert.equal(fullScoreReport.rank.rankTitle, 'Grand Scholar');
+  assert.ok(fullScoreReport.rank.percentile >= 95);
+
+  assert.equal(computeExamRank(30).rankTitle, 'Foundation Practice');
 });
+
+test('studioSpeech chunking and module formatters produce clean spoken summaries', () => {
+  // Markdown stripping inside prepareTextForReading
+  const stripped = prepareTextForReading('Change **happy** into an antonym');
+  assert.equal(stripped, 'Change happy into an antonym.');
+
+  // Long text splitting into bounded chunks
+  const longProse =
+    'Discipline is essential for every student. It teaches patience and consistency over time. ' +
+    'Without steady habits, even talented learners struggle to realize their full potential. ' +
+    'Daily reading and reflection quietly compound into remarkable achievement across years.';
+  const chunks = splitTextIntoSpeechChunks(longProse, 110);
+  assert.ok(chunks.length >= 2);
+  for (const ch of chunks) {
+    assert.ok(ch.length <= 110, `Chunk too long: ${ch.length}`);
+  }
+
+  // Morpheme speech formatting
+  const morphRes = solveMorphemes('unhappiness');
+  assert.ok(morphRes.selectedAnalysis);
+  const morphSpeech = formatMorphemeForSpeech(morphRes.selectedAnalysis);
+  assert.match(morphSpeech, /Word: unhappiness\./);
+  assert.match(morphSpeech, /Root word: happy/);
+
+  // POS speech formatting
+  const posRes = solvePartsOfSpeech('The quick fox jumps.');
+  const posSpeech = formatPosForSpeech(posRes, posRes.tokens[0]);
+  assert.match(posSpeech, /Sentence: The quick fox jumps\./);
+  assert.match(posSpeech, /Parts of speech breakdown:/);
+  assert.match(posSpeech, /Selected word: The/);
+
+  // Verb speech formatting
+  const verbRes = solveVerbChanging('write');
+  const verbSpeech = formatVerbForSpeech(verbRes);
+  assert.match(verbSpeech, /Main verb: write/);
+  assert.match(verbSpeech, /V2 Past: wrote/);
+  assert.match(verbSpeech, /V3 Past Participle: written/);
+
+  // Mock Exam speech formatting
+  const paper = generateLocalMockExam({
+    title: 'Sample Quiz',
+    topics: ['narration', 'voice'],
+    difficulty: 'SSC Standard',
+    count: 3,
+    format: 'mcq',
+    shuffle: false,
+  });
+  const qSpeech = formatExamQuestionForSpeech(paper.questions[0], 1, true);
+  assert.match(qSpeech, /^Question 1\./);
+  assert.match(qSpeech, /Option A:/);
+  assert.match(qSpeech, /Answer:/);
+
+  const examSpeech = formatMockExamForSpeech(
+    paper,
+    paper.questions.map((q, idx) => ({ q, idx })),
+    false,
+    null,
+  );
+  assert.match(examSpeech, /^Sample Quiz\./);
+  assert.match(examSpeech, /Question 3\./);
+});
+
+test('sanitizeTextForSpeech strips emojis, markdown, symbols, and awkward abbreviations', () => {
+  const dirty = '🚀 **Focus** on habits, e.g. daily reading, i.e. steady effort, etc. vs. cramming → Dr. Ali & Mr. Khan!';
+  const clean = prepareTextForReading(dirty);
+  assert.doesNotMatch(clean, /🚀|\*\*|→/);
+  assert.match(clean, /Focus on habits, for example daily reading, that is steady effort, and more versus cramming/);
+  assert.match(clean, /Doctor Ali & Mister Khan!/);
+
+  const bracketed = sanitizeTextForSpeech('[COMPOSITION]\n- Scene & Framing: Bright room');
+  assert.doesNotMatch(bracketed, /\[|\]/);
+  assert.match(bracketed, /COMPOSITION\./);
+});
+
+test('All-in-One CreativeDirector generates exact 4-section format cleanly for any topic', () => {
+  const rainPack = generateLocalCreativePack('A Rainy Evening at the Station');
+  assert.equal(rainPack.source, 'local');
+  const txt = rainPack.formattedText;
+
+  const compIdx = txt.indexOf('[COMPOSITION]');
+  const dlgIdx = txt.indexOf('[DIALOGUE]');
+  const storyIdx = txt.indexOf('[STORY]');
+  const paraIdx = txt.indexOf('[PARAGRAPH]');
+
+  assert.ok(compIdx === 0);
+  assert.ok(dlgIdx > compIdx);
+  assert.ok(storyIdx > dlgIdx);
+  assert.ok(paraIdx > storyIdx);
+
+  assert.match(txt, /- Scene & Framing: .+/);
+  assert.match(txt, /- Lighting & Mood: .+/);
+  assert.match(txt, /- Key Focus: .+/);
+  assert.match(txt, /- Characters & Context: .+/);
+  assert.match(txt, /- Lines: .+/);
+  assert.match(txt, /- Hook & Setting: .+/);
+  assert.match(txt, /- Twist \/ Conflict: .+/);
+  assert.match(txt, /- Ending: .+/);
+  assert.doesNotMatch(txt, /\*\*|\p{Extended_Pictographic}|\be\.g\.|\bi\.e\.|\betc\./iu);
+
+  const customPack = generateLocalCreativePack('Solar Microgrid in a Coastal Town');
+  assert.equal(customPack.topic, 'Solar Microgrid in a Coastal Town');
+  assert.match(customPack.formattedText, /\[PARAGRAPH\]\n.+coastal town/i);
+  assert.equal(customPack.formattedText, formatCreativePackText(customPack));
+  assert.equal(customPack.speechText, formatCreativePackForSpeech(customPack));
+  assert.doesNotMatch(customPack.speechText, /\[COMPOSITION\]|\[DIALOGUE\]|\[STORY\]|\[PARAGRAPH\]/);
+});
+
+
 

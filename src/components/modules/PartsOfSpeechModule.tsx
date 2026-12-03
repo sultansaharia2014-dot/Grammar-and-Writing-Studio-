@@ -3,7 +3,13 @@ import { Bookmark, BookmarkCheck } from 'lucide-react';
 import { LanguageMode, PosCategory } from '../../types/studio';
 import { MODULE_META, UI_COPY } from '../../i18n/labels';
 import { solvePartsOfSpeech } from '../../engine/pos';
+import {
+  formatPosForSpeech,
+  formatPosTokenForSpeech,
+  useStudioSpeaker,
+} from '../../utils/studioSpeech';
 import { InputWell } from '../InputWell';
+import { ReadAloudButton } from '../ReadAloudButton';
 
 const POS_STYLE: Record<PosCategory, { bg: string; text: string; ring: string }> = {
   Noun: { bg: 'bg-[#FFF3E0]', text: 'text-[#B86228]', ring: 'ring-[#F4A261]' },
@@ -23,6 +29,7 @@ interface PartsOfSpeechModuleProps {
   lang: LanguageMode;
   autoSolve: boolean;
   onToggleAutoSolve: () => void;
+  speechRate: number;
   onSaveHistory: (input: string, output: string, meta: string) => void;
 }
 
@@ -32,11 +39,14 @@ export function PartsOfSpeechModule({
   lang,
   autoSolve,
   onToggleAutoSolve,
+  speechRate,
   onSaveHistory,
 }: PartsOfSpeechModuleProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [manualInput, setManualInput] = useState(input);
   const [savedFlag, setSavedFlag] = useState(false);
+  const sentenceSpeaker = useStudioSpeaker(speechRate);
+  const tokenSpeaker = useStudioSpeaker(speechRate);
 
   const effectiveInput = autoSolve ? input : manualInput;
   const result = useMemo(() => {
@@ -107,6 +117,19 @@ export function PartsOfSpeechModule({
                 <span className="rounded-full bg-[#E8F5E9] px-2 lg:px-2.5 py-1 text-[10px] lg:text-[11px] font-bold text-[#2E6F40] tabular-nums">
                   {result.elapsedMs} ms
                 </span>
+                <ReadAloudButton
+                  speaking={sentenceSpeaker.speaking}
+                  loading={sentenceSpeaker.loadingAudio}
+                  supported={sentenceSpeaker.supported}
+                  onClick={() => sentenceSpeaker.toggleSpeak(formatPosForSpeech(result, activeToken))}
+                  lang={lang}
+                  testId="pos-read-aloud-btn"
+                  ariaLabel={
+                    sentenceSpeaker.speaking
+                      ? 'Stop reading parts of speech analysis aloud'
+                      : 'Read aloud parts of speech analysis'
+                  }
+                />
                 <button
                   type="button"
                   onClick={() => {
@@ -114,7 +137,7 @@ export function PartsOfSpeechModule({
                     onSaveHistory(result.input, summary, `${result.tokens.length} words tagged`);
                     setSavedFlag(true);
                   }}
-                  className={`bubbly-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] lg:text-xs font-bold border border-white cursor-pointer ${
+                  className={`bubbly-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] lg:text-xs font-bold border border-white cursor-pointer ${
                     savedFlag
                       ? 'bg-[#E8F5E9] text-[#2E6F40]'
                       : 'bg-[#FFF3E0] hover:bg-[#FFE6C2] text-[#B86228]'
@@ -178,15 +201,32 @@ export function PartsOfSpeechModule({
               data-testid="pos-inspector-card"
               className="glass-panel p-3.5 sm:p-4 lg:p-6 space-y-3 min-w-0"
             >
-              <div className="flex flex-wrap items-center gap-2.5 lg:gap-3">
-                <span className="text-xl lg:text-2xl font-extrabold text-[#362419] break-words">
-                  {activeToken.word}
-                </span>
-                <span
-                  className={`rounded-full px-2.5 lg:px-3 py-1 text-[11px] lg:text-xs font-extrabold border border-white ${POS_STYLE[activeToken.pos].bg} ${POS_STYLE[activeToken.pos].text}`}
-                >
-                  {lang === 'bn' ? activeToken.posBn : activeToken.pos}
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2.5 lg:gap-3">
+                <div className="flex flex-wrap items-center gap-2.5 lg:gap-3">
+                  <span className="text-xl lg:text-2xl font-extrabold text-[#362419] break-words">
+                    {activeToken.word}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 lg:px-3 py-1 text-[11px] lg:text-xs font-extrabold border border-white ${POS_STYLE[activeToken.pos].bg} ${POS_STYLE[activeToken.pos].text}`}
+                  >
+                    {lang === 'bn' ? activeToken.posBn : activeToken.pos}
+                  </span>
+                </div>
+
+                <ReadAloudButton
+                  speaking={tokenSpeaker.speaking}
+                  loading={tokenSpeaker.loadingAudio}
+                  supported={tokenSpeaker.supported}
+                  onClick={() => tokenSpeaker.toggleSpeak(formatPosTokenForSpeech(activeToken))}
+                  lang={lang}
+                  compact
+                  testId="pos-word-read-aloud-btn"
+                  ariaLabel={
+                    tokenSpeaker.speaking
+                      ? `Stop reading ${activeToken.word} explanation`
+                      : `Read aloud ${activeToken.word} definition and role`
+                  }
+                />
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-3.5 pt-1">

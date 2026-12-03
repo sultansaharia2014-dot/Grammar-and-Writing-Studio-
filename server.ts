@@ -29,7 +29,7 @@ function getAiClient(): GoogleGenAI | null {
 
 async function createApp() {
   const app = express();
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '15mb' }));
 
   app.get('/api/health', (_req, res) => {
     const hasKey = Boolean(
@@ -254,6 +254,11 @@ Kind: ${String(kind || 'paragraph')}
 Tone: ${String(tone || 'Exam Standard')}
 Target Length: ${lengthGuide}
 ${formatGuide}
+CRITICAL SUBJECT QUALITY REQUIREMENT: Ground every sentence in concrete, real-world details, causes, examples, and human relevance specific to "${topic.trim()}". Use natural grammar that fits the subject (e.g., if the topic is "Our Life", write thoughtfully about human existence, choices, time, relationships, and growth—NEVER write repetitive boilerplate templates or tautologies like "Our life is an essential aspect of our life" or "is an essential part of a purposeful life").
+STRICT VOICE / SPEAK ALOUD RULES:
+1. Keep sentences clear, concise, and natural for fast, smooth Text-to-Speech playback.
+2. Use clean punctuation (periods and commas) and avoid emojis, markdown clutter, special symbols, or awkward abbreviations so speech starts immediately and matches the intended tone smoothly.
+3. Keep pacing brisk and focused without unnecessary filler.
 ${bilingual ? 'Also provide a short Bengali summary/key vocabulary note.' : ''}`,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
@@ -283,6 +288,103 @@ ${bilingual ? 'Also provide a short Bengali summary/key vocabulary note.' : ''}`
     }
   });
 
+  app.post('/api/ai/creative-pack', async (req, res) => {
+    const ai = getAiClient();
+    if (!ai) {
+      return res.status(503).json({
+        error: 'AI_UNAVAILABLE',
+        message: 'Gemini API key is not configured on the server.',
+      });
+    }
+
+    const { topic } = req.body ?? {};
+    if (typeof topic !== 'string' || !topic.trim()) {
+      return res.status(400).json({ error: 'Topic is required.' });
+    }
+
+    try {
+      const response = await ai.models.generateContent({
+        model: MODEL_NAME,
+        contents: `You are an all-in-one creative director and writer. Draw inspiration from the best concepts, styles, and storytelling patterns while crafting fresh, original content for the topic "${topic.trim()}".
+Generate fast, crisp, and consistent results without unnecessary filler across all 4 parts:
+1. Composition:
+   - sceneAndFraming: Fast, clear visual setup.
+   - lightingAndMood: Tone, lighting, and atmosphere.
+   - keyFocus: Main visual action or subject.
+2. Dialogue:
+   - charactersAndContext: Who is speaking and why.
+   - lines: Natural, punchy spoken lines written cleanly for voice playback.
+3. Story:
+   - hookAndSetting: Quick opening and place.
+   - twistOrConflict: Core turning point or tension.
+   - ending: Sharp, memorable conclusion.
+4. Paragraph:
+   - A cohesive, engaging, well-structured paragraph summarizing or expanding the idea in a consistent style.
+
+STRICT VOICE / SPEAK ALOUD RULES (APPLY TO EVERY FIELD):
+1. Keep sentences clear, concise, and natural for fast, smooth Text-to-Speech ("Speak Aloud") playback.
+2. Use clean punctuation (periods and commas) and avoid emojis, markdown clutter, special symbols, or awkward abbreviations (write out words instead of e.g., i.e., etc., vs.) so speech starts immediately and matches the intended tone smoothly.
+3. Keep pacing brisk and focused so generation is fast and ready to read aloud right away.`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              sceneAndFraming: { type: Type.STRING },
+              lightingAndMood: { type: Type.STRING },
+              keyFocus: { type: Type.STRING },
+              charactersAndContext: { type: Type.STRING },
+              dialogueLines: { type: Type.STRING },
+              hookAndSetting: { type: Type.STRING },
+              twistOrConflict: { type: Type.STRING },
+              ending: { type: Type.STRING },
+              paragraph: { type: Type.STRING },
+            },
+            required: [
+              'sceneAndFraming',
+              'lightingAndMood',
+              'keyFocus',
+              'charactersAndContext',
+              'dialogueLines',
+              'hookAndSetting',
+              'twistOrConflict',
+              'ending',
+              'paragraph',
+            ],
+          },
+        },
+      });
+
+      const raw = (response.text ?? '{}').trim();
+      const parsed = JSON.parse(raw);
+      return res.json({
+        ok: true,
+        data: {
+          composition: {
+            sceneAndFraming: String(parsed.sceneAndFraming || '').trim(),
+            lightingAndMood: String(parsed.lightingAndMood || '').trim(),
+            keyFocus: String(parsed.keyFocus || '').trim(),
+          },
+          dialogue: {
+            charactersAndContext: String(parsed.charactersAndContext || '').trim(),
+            lines: String(parsed.dialogueLines || '').trim(),
+          },
+          story: {
+            hookAndSetting: String(parsed.hookAndSetting || '').trim(),
+            twistOrConflict: String(parsed.twistOrConflict || '').trim(),
+            ending: String(parsed.ending || '').trim(),
+          },
+          paragraph: String(parsed.paragraph || '').trim(),
+        },
+      });
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to generate creative pack with Gemini.';
+      return res.status(502).json({ error: 'GEMINI_ERROR', message });
+    }
+  });
+
   app.post('/api/ai/exam', async (req, res) => {
     const ai = getAiClient();
     if (!ai) {
@@ -292,17 +394,25 @@ ${bilingual ? 'Also provide a short Bengali summary/key vocabulary note.' : ''}`
       });
     }
 
-    const { title, topics, difficulty, count, bilingual } = req.body ?? {};
+    const { title, topics, difficulty, count, format, bilingual } = req.body ?? {};
     const validTopics = Array.isArray(topics) && topics.length > 0
       ? topics.filter((t): t is string =>
           ['narration', 'voice', 'morpheme', 'pos', 'verbs'].includes(String(t)),
         )
       : ['narration', 'voice', 'morpheme', 'pos', 'verbs'];
 
+    const examFormat = format === 'mcq' || format === 'written' ? format : 'mixed';
     const requestedCount = Math.max(
       3,
-      Math.min(20, typeof count === 'number' && Number.isFinite(count) ? Math.round(count) : 10),
+      Math.min(50, typeof count === 'number' && Number.isFinite(count) ? Math.round(count) : 10),
     );
+
+    const formatInstruction =
+      examFormat === 'mcq'
+        ? 'CRITICAL FORMAT REQUIREMENT: Generate EVERY SINGLE question as an MCQ (type: "mcq") with EXACTLY 4 distinct, realistic options in "options", where "answer" exactly equals one of those 4 options.'
+        : examFormat === 'written'
+          ? 'CRITICAL FORMAT REQUIREMENT: Generate EVERY SINGLE question as a written answer question (type: "text") with NO options array.'
+          : 'Mix written questions ("text" for narration/voice/morpheme/verbs) with 4-option MCQs ("mcq" for pos and optional extra items).';
 
     try {
       const response = await ai.models.generateContent({
@@ -312,13 +422,15 @@ Title: ${typeof title === 'string' && title.trim() ? title.trim() : `${String(di
 Difficulty: ${String(difficulty || 'SSC Standard')}
 Topics to cover evenly: ${validTopics.join(', ')}
 Exact Question Count: ${requestedCount}
+Format: ${examFormat.toUpperCase()}
+${formatInstruction}
 
 Rules per topic:
-- "narration": Direct <-> Indirect speech transformation (type: "text").
-- "voice": Active <-> Passive transformation (type: "text").
-- "morpheme": Fill-in-the-blank Prefix/Suffix transformation with root in brackets e.g. "Nobody trusts a _____ (honest) person." where answer is just the single transformed word (type: "text").
-- "pos": Identify Part of Speech of **bolded** word in a sentence with 4 crisp MCQ options (type: "mcq").
-- "verbs": Right form of verb in brackets e.g. "She has _____ (write) three poems." where answer is only the verb phrase needed for the blank (type: "text").
+- "narration": Direct <-> Indirect speech transformation.
+- "voice": Active <-> Passive transformation.
+- "morpheme": Fill-in-the-blank Prefix/Suffix transformation with root in brackets e.g. "Nobody trusts a _____ (honest) person." where answer is just the single transformed word.
+- "pos": Identify Part of Speech of **bolded** word in a sentence.
+- "verbs": Right form of verb in brackets e.g. "She has _____ (write) three poems." where answer is only the verb phrase needed for the blank.
 
 Ensure every question has unambiguous answers, optional acceptableAnswers variants, marks=1, and concise ${bilingual ? 'English and Bengali (বাংলা)' : 'English (plus optional short Bengali)'} explanations.`,
         config: {
@@ -367,6 +479,115 @@ Ensure every question has unambiguous answers, optional acceptableAnswers varian
     }
   });
 
+  app.post('/api/ai/evaluate-handwriting', async (req, res) => {
+    const ai = getAiClient();
+    if (!ai) {
+      return res.status(503).json({
+        error: 'AI_UNAVAILABLE',
+        message: 'Gemini API key is not configured on the server to read handwritten images.',
+      });
+    }
+
+    const { imageBase64, mimeType, questions, bilingual } = req.body ?? {};
+    if (typeof imageBase64 !== 'string' || imageBase64.trim().length < 32) {
+      return res.status(400).json({
+        error: 'INVALID_IMAGE',
+        message: 'Please upload a valid photo of your handwritten answer sheet.',
+      });
+    }
+    if (!Array.isArray(questions) || questions.length === 0) {
+      return res.status(400).json({
+        error: 'INVALID_QUESTIONS',
+        message: 'Active exam questions are required for grading.',
+      });
+    }
+
+    const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+    const safeMimeType =
+      typeof mimeType === 'string' && mimeType.startsWith('image/')
+        ? mimeType
+        : 'image/jpeg';
+
+    const compactKey = questions.map((q: Record<string, unknown>, idx: number) => ({
+      number: typeof q.number === 'number' ? q.number : idx + 1,
+      id: String(q.id || `q-${idx + 1}`),
+      topic: String(q.topic || 'grammar'),
+      type: String(q.type || 'text'),
+      prompt: String(q.prompt || ''),
+      options: Array.isArray(q.options)
+        ? q.options.map((opt, oIdx) => `${String.fromCharCode(65 + oIdx)}. ${String(opt)}`)
+        : undefined,
+      answer: String(q.answer || ''),
+      acceptableAnswers: Array.isArray(q.acceptableAnswers)
+        ? q.acceptableAnswers.map((a) => String(a))
+        : [],
+    }));
+
+    try {
+      const response = await ai.models.generateContent({
+        model: MODEL_NAME,
+        contents: {
+          parts: [
+            {
+              inlineData: {
+                mimeType: safeMimeType,
+                data: cleanBase64,
+              },
+            },
+            {
+              text: `You are an experienced English grammar examiner grading a student's handwritten paper answer sheet.
+In the attached photo, the student wrote numbered answers (such as 1, 2, 3, or Q1, Q2, or (1)...) corresponding to the exam key below.
+
+Exam Answer Key (${compactKey.length} questions):
+${JSON.stringify(compactKey, null, 2)}
+
+Instructions:
+1. Carefully inspect the handwritten image and read each numbered answer written by the student.
+2. Match each written number (1 to ${compactKey.length}) to the corresponding question number.
+3. For MCQ items, the student may write an option letter (A, B, C, or D) OR write out the chosen word/sentence. Map letter choices (A/B/C/D) against that question's options list and mark isCorrect=true if it selects the correct answer.
+4. For written items (Narration, Voice, Suffix/Prefix, Verbs), mark isCorrect=true if the student's answer matches the answer, acceptableAnswers, or is grammatically equivalent (forgive slight capitalization or trailing period differences, but catch real tense/pronoun/spelling errors).
+5. If a question number is blank, missing, or unreadable on the sheet, set recognizedAnswer to "" and isCorrect to false.
+6. Provide a brief overall handwritingSummary (e.g. legibility and overall observations) and short per-question feedback (${bilingual ? 'English + Bengali' : 'English'}).`,
+            },
+          ],
+        },
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              handwritingSummary: { type: Type.STRING },
+              evaluations: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    questionNumber: { type: Type.INTEGER },
+                    recognizedAnswer: { type: Type.STRING },
+                    isCorrect: { type: Type.BOOLEAN },
+                    feedbackEn: { type: Type.STRING },
+                    feedbackBn: { type: Type.STRING },
+                  },
+                  required: ['questionNumber', 'recognizedAnswer', 'isCorrect', 'feedbackEn'],
+                },
+              },
+            },
+            required: ['handwritingSummary', 'evaluations'],
+          },
+        },
+      });
+
+      const raw = (response.text ?? '{}').trim();
+      const parsed = JSON.parse(raw);
+      return res.json({ ok: true, data: parsed });
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to evaluate handwritten answer sheet with Gemini.';
+      return res.status(502).json({ error: 'GEMINI_VISION_ERROR', message });
+    }
+  });
+
   app.post('/api/ai/tts', async (req, res) => {
     const ai = getAiClient();
     if (!ai) {
@@ -394,7 +615,7 @@ Ensure every question has unambiguous answers, optional acceptableAnswers varian
                 text: cleanText,
                 speechMetadata: {
                   style:
-                    'Warm, calm, articulate young-to-mid-adult studio male narrator with a smooth baritone-tenor register, thoughtful measured pacing, reassuring conversational tone, and crisp English diction',
+                    'Confident, warm, polished American male audiobook and business book narrator (Alex style) with a smooth baritone-tenor register, crisp studio-microphone clarity, motivating emphasis, and steady conversational pacing',
                 },
               },
             ],
@@ -422,7 +643,7 @@ Ensure every question has unambiguous answers, optional acceptableAnswers varian
         ok: true,
         audioBase64: base64Audio,
         mimeType: 'audio/wav',
-        voiceProfile: 'Studio Male Narrator (Charon)',
+        voiceProfile: 'Alex — Studio Narrator (Charon)',
       });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to synthesize reading voice.';

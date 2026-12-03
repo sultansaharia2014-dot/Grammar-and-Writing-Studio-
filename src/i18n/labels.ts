@@ -125,6 +125,8 @@ export const MODULE_META: Record<
       bn: 'অনুচ্ছেদের বিষয় লিখুন (যেমন Importance of Reading Books)...',
     },
     examples: [
+      'Student Life',
+      'Our Life',
       'Importance of Reading Books',
       'Tree Plantation',
       'A Rainy Day',
@@ -163,6 +165,8 @@ export const MODULE_META: Record<
       bn: 'রচনার বিষয় লিখুন (যেমন Science in Everyday Life)...',
     },
     examples: [
+      'Student Life',
+      'Our Life',
       'Science in Everyday Life',
       'Duties of a Student',
       'Digital Bangladesh & Smart Future',
@@ -190,13 +194,33 @@ export const MODULE_META: Record<
       'The Hare and the Tortoise',
     ],
   },
+  creative: {
+    id: 'creative',
+    title: { en: 'All-in-One Creative Studio', bn: 'All-in-One · ৪-ইন-১ ক্রিয়েটিভ' },
+    shortTitle: { en: 'All-in-One', bn: 'All-in-One · ৪-ইন-১' },
+    subtitle: {
+      en: 'Generate Composition, Dialogue, Story, and Paragraph together from any topic—fast, crisp, and voice-ready.',
+      bn: 'যেকোনো বিষয়ে একসাথে Composition, Dialogue, Story এবং Paragraph তৈরি করুন—দ্রুত ও ভয়েস-রেডি।',
+    },
+    placeholder: {
+      en: 'Enter any topic (e.g. A Rainy Evening at the Station)...',
+      bn: 'যেকোনো বিষয় লিখুন (যেমন A Rainy Evening at the Station)...',
+    },
+    examples: [
+      'A Rainy Evening at the Station',
+      'Never Giving Up',
+      'Morning Walk in the Village',
+      'Digital Classroom',
+      'Riverside Market at Dusk',
+    ],
+  },
   exam: {
     id: 'exam',
     title: { en: 'Grammar Mock Exam', bn: 'Mock Exam · ব্যাকরণ পরীক্ষা' },
     shortTitle: { en: 'Mock Exam', bn: 'Mock Exam · পরীক্ষা' },
     subtitle: {
-      en: 'Build interactive grammar mock tests across Narration, Voice, Suffix & Prefix, POS, and Verbs with instant grading & Answer Key.',
-      bn: 'ব্যাকরণের সকল অধ্যায়ের ওপর নমুনা পরীক্ষা তৈরি করুন, উত্তর দিন এবং তাৎক্ষণিক ফলাফল ও Answer Key দেখুন।',
+      en: 'Build 5–50+ MCQ or written grammar mock exams, answer digitally or upload a handwritten numbered sheet photo for grading and ranking.',
+      bn: '৫–৫০+ MCQ বা লিখিত নমুনা পরীক্ষা তৈরি করুন; অনলাইনে অথবা খাতায় উত্তর লিখে ছবি আপলোড করে নম্বর ও র‍্যাংক পান।',
     },
     placeholder: {
       en: 'Enter a custom exam title (e.g. SSC Grammar Section Model Test)...',
@@ -222,9 +246,10 @@ export const UI_COPY = {
   enhanceAi: { en: 'Refine with AI', bn: 'AI দিয়ে উন্নত করুন' },
   copy: { en: 'Copy', bn: 'কপি' },
   copied: { en: 'Copied!', bn: 'কপি হয়েছে!' },
-  listen: { en: 'Listen', bn: 'শুনুন' },
+  readAloud: { en: 'Read Aloud', bn: 'Read Aloud · পড়ুন' },
+  listen: { en: 'Read Aloud', bn: 'Read Aloud · পড়ুন' },
   loadingVoice: { en: 'Preparing voice...', bn: 'ভয়েস তৈরি হচ্ছে...' },
-  stopListening: { en: 'Stop', bn: 'থামুন' },
+  stopListening: { en: 'Stop', bn: 'Stop · থামুন' },
   saveHistory: { en: 'Save', bn: 'সংরক্ষণ' },
   saved: { en: 'Saved', bn: 'সংরক্ষিত' },
   downloadPdf: { en: 'Download PDF', bn: 'PDF ডাউনলোড' },

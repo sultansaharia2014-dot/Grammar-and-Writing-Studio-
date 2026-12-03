@@ -3,7 +3,13 @@ import { Copy, Check, Bookmark, BookmarkCheck } from 'lucide-react';
 import { LanguageMode } from '../../types/studio';
 import { MODULE_META, UI_COPY } from '../../i18n/labels';
 import { solveVerbChanging } from '../../engine/verbs';
+import {
+  formatVerbForSpeech,
+  formatVerbMatrixForSpeech,
+  useStudioSpeaker,
+} from '../../utils/studioSpeech';
 import { InputWell } from '../InputWell';
+import { ReadAloudButton } from '../ReadAloudButton';
 
 interface VerbChangingModuleProps {
   input: string;
@@ -11,6 +17,7 @@ interface VerbChangingModuleProps {
   lang: LanguageMode;
   autoSolve: boolean;
   onToggleAutoSolve: () => void;
+  speechRate: number;
   onSaveHistory: (input: string, output: string, meta: string) => void;
 }
 
@@ -20,11 +27,14 @@ export function VerbChangingModule({
   lang,
   autoSolve,
   onToggleAutoSolve,
+  speechRate,
   onSaveHistory,
 }: VerbChangingModuleProps) {
   const [manualInput, setManualInput] = useState(input);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [savedFlag, setSavedFlag] = useState(false);
+  const formsSpeaker = useStudioSpeaker(speechRate);
+  const matrixSpeaker = useStudioSpeaker(speechRate);
 
   const effectiveInput = autoSolve ? input : manualInput;
   const result = useMemo(() => {
@@ -108,22 +118,38 @@ export function VerbChangingModule({
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const summary = bubbles.map((b) => `${b.label}: ${b.value}`).join(' | ');
-                  onSaveHistory(result.input, summary, `Verb "${result.extractedVerb}"`);
-                  setSavedFlag(true);
-                }}
-                className={`bubbly-btn inline-flex items-center gap-1.5 rounded-full px-3 lg:px-3.5 py-1.5 text-[11px] lg:text-xs font-bold border border-white cursor-pointer ${
-                  savedFlag
-                    ? 'bg-[#E8F5E9] text-[#2E6F40]'
-                    : 'bg-[#FFF3E0] hover:bg-[#FFE6C2] text-[#B86228]'
-                }`}
-              >
-                {savedFlag ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
-                <span>{savedFlag ? (lang === 'bn' ? UI_COPY.saved.bn : UI_COPY.saved.en) : (lang === 'bn' ? UI_COPY.saveHistory.bn : UI_COPY.saveHistory.en)}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5 lg:gap-2 max-w-full">
+                <ReadAloudButton
+                  speaking={formsSpeaker.speaking}
+                  loading={formsSpeaker.loadingAudio}
+                  supported={formsSpeaker.supported}
+                  onClick={() => formsSpeaker.toggleSpeak(formatVerbForSpeech(result))}
+                  lang={lang}
+                  testId="verbs-read-aloud-btn"
+                  ariaLabel={
+                    formsSpeaker.speaking
+                      ? `Stop reading verb forms for ${result.extractedVerb}`
+                      : `Read aloud verb forms for ${result.extractedVerb}`
+                  }
+                />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const summary = bubbles.map((b) => `${b.label}: ${b.value}`).join(' | ');
+                    onSaveHistory(result.input, summary, `Verb "${result.extractedVerb}"`);
+                    setSavedFlag(true);
+                  }}
+                  className={`bubbly-btn inline-flex items-center gap-1.5 rounded-full px-3 lg:px-3.5 py-1.5 text-[11px] lg:text-xs font-bold border border-white cursor-pointer ${
+                    savedFlag
+                      ? 'bg-[#E8F5E9] text-[#2E6F40]'
+                      : 'bg-[#FFF3E0] hover:bg-[#FFE6C2] text-[#B86228]'
+                  }`}
+                >
+                  {savedFlag ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+                  <span>{savedFlag ? (lang === 'bn' ? UI_COPY.saved.bn : UI_COPY.saved.en) : (lang === 'bn' ? UI_COPY.saveHistory.bn : UI_COPY.saveHistory.en)}</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 lg:gap-3">
@@ -163,11 +189,27 @@ export function VerbChangingModule({
 
           {/* Clean Glass Tense Matrix */}
           <div className="glass-panel p-3.5 sm:p-4 lg:p-6 space-y-3 min-w-0">
-            <h3 className="text-sm lg:text-base font-extrabold text-[#362419]">
-              {lang === 'bn'
-                ? 'Tense Matrix · কালের ব্যবহারিক ছক'
-                : 'Tense Matrix Across Present, Past & Future'}
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm lg:text-base font-extrabold text-[#362419]">
+                {lang === 'bn'
+                  ? 'Tense Matrix · কালের ব্যবহারিক ছক'
+                  : 'Tense Matrix Across Present, Past & Future'}
+              </h3>
+              <ReadAloudButton
+                speaking={matrixSpeaker.speaking}
+                loading={matrixSpeaker.loadingAudio}
+                supported={matrixSpeaker.supported}
+                onClick={() => matrixSpeaker.toggleSpeak(formatVerbMatrixForSpeech(result))}
+                lang={lang}
+                compact
+                testId="verbs-matrix-read-aloud-btn"
+                ariaLabel={
+                  matrixSpeaker.speaking
+                    ? 'Stop reading tense matrix examples aloud'
+                    : 'Read aloud tense matrix examples'
+                }
+              />
+            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 lg:gap-3">
               {result.matrix.map((row, idx) => (

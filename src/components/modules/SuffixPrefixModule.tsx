@@ -3,7 +3,9 @@ import { Plus, Bookmark, BookmarkCheck, ArrowRight, Sparkles } from 'lucide-reac
 import { LanguageMode, MorphemeAnalysis } from '../../types/studio';
 import { MODULE_META, UI_COPY } from '../../i18n/labels';
 import { solveMorphemes } from '../../engine/morpheme';
+import { formatMorphemeForSpeech, useStudioSpeaker } from '../../utils/studioSpeech';
 import { InputWell } from '../InputWell';
+import { ReadAloudButton } from '../ReadAloudButton';
 
 interface SuffixPrefixModuleProps {
   input: string;
@@ -11,6 +13,7 @@ interface SuffixPrefixModuleProps {
   lang: LanguageMode;
   autoSolve: boolean;
   onToggleAutoSolve: () => void;
+  speechRate: number;
   onSaveHistory: (input: string, output: string, meta: string) => void;
 }
 
@@ -20,6 +23,7 @@ export function SuffixPrefixModule({
   lang,
   autoSolve,
   onToggleAutoSolve,
+  speechRate,
   onSaveHistory,
 }: SuffixPrefixModuleProps) {
   const [selectedWord, setSelectedWord] = useState<string | undefined>(undefined);
@@ -28,6 +32,7 @@ export function SuffixPrefixModule({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiNotice, setAiNotice] = useState<string | null>(null);
   const [savedFlag, setSavedFlag] = useState(false);
+  const { speaking, loadingAudio, supported, toggleSpeak } = useStudioSpeaker(speechRate);
 
   const effectiveInput = autoSolve ? input : manualInput;
 
@@ -233,31 +238,47 @@ export function SuffixPrefixModule({
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const preList = analysis.recommendedPrefixes
-                    .map((p) => `${p.affix} (${p.resultWord})`)
-                    .join(', ');
-                  const sufList = analysis.recommendedSuffixes
-                    .map((s) => `${s.affix} (${s.resultWord})`)
-                    .join(', ');
-                  onSaveHistory(
-                    analysis.cleanWord,
-                    `Root: ${analysis.root.text} | Prefixes: ${preList || 'none'} | Suffixes: ${sufList || 'none'}`,
-                    'Suffix & Prefix',
-                  );
-                  setSavedFlag(true);
-                }}
-                className={`bubbly-btn inline-flex items-center gap-1.5 rounded-full px-3 lg:px-3.5 py-1.5 text-[11px] lg:text-xs font-bold border border-white cursor-pointer ${
-                  savedFlag
-                    ? 'bg-[#E8F5E9] text-[#2E6F40]'
-                    : 'bg-[#FFF3E0] hover:bg-[#FFE6C2] text-[#B86228]'
-                }`}
-              >
-                {savedFlag ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
-                <span>{savedFlag ? (lang === 'bn' ? UI_COPY.saved.bn : UI_COPY.saved.en) : (lang === 'bn' ? UI_COPY.saveHistory.bn : UI_COPY.saveHistory.en)}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5 lg:gap-2 max-w-full">
+                <ReadAloudButton
+                  speaking={speaking}
+                  loading={loadingAudio}
+                  supported={supported}
+                  onClick={() => toggleSpeak(formatMorphemeForSpeech(analysis))}
+                  lang={lang}
+                  testId="morpheme-read-aloud-btn"
+                  ariaLabel={
+                    speaking
+                      ? 'Stop reading suffix and prefix analysis aloud'
+                      : `Read aloud suffix and prefix analysis for ${analysis.cleanWord}`
+                  }
+                />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const preList = analysis.recommendedPrefixes
+                      .map((p) => `${p.affix} (${p.resultWord})`)
+                      .join(', ');
+                    const sufList = analysis.recommendedSuffixes
+                      .map((s) => `${s.affix} (${s.resultWord})`)
+                      .join(', ');
+                    onSaveHistory(
+                      analysis.cleanWord,
+                      `Root: ${analysis.root.text} | Prefixes: ${preList || 'none'} | Suffixes: ${sufList || 'none'}`,
+                      'Suffix & Prefix',
+                    );
+                    setSavedFlag(true);
+                  }}
+                  className={`bubbly-btn inline-flex items-center gap-1.5 rounded-full px-3 lg:px-3.5 py-1.5 text-[11px] lg:text-xs font-bold border border-white cursor-pointer ${
+                    savedFlag
+                      ? 'bg-[#E8F5E9] text-[#2E6F40]'
+                      : 'bg-[#FFF3E0] hover:bg-[#FFE6C2] text-[#B86228]'
+                  }`}
+                >
+                  {savedFlag ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+                  <span>{savedFlag ? (lang === 'bn' ? UI_COPY.saved.bn : UI_COPY.saved.en) : (lang === 'bn' ? UI_COPY.saveHistory.bn : UI_COPY.saveHistory.en)}</span>
+                </button>
+              </div>
             </div>
 
             {/* Morpheme Puzzle Bubbles */}

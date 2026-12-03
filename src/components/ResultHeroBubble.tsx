@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Copy, Check, Volume2, Square, Bookmark, BookmarkCheck, Loader2 } from 'lucide-react';
+import { Copy, Check, Bookmark, BookmarkCheck } from 'lucide-react';
 import { LanguageMode } from '../types/studio';
 import { UI_COPY } from '../i18n/labels';
 import { useStudioSpeaker } from '../utils/studioSpeech';
+import { ReadAloudButton } from './ReadAloudButton';
 
 interface ResultHeroBubbleProps {
   resultText: string;
@@ -26,7 +27,7 @@ export function ResultHeroBubble({
   isAiEnhanced = false,
 }: ResultHeroBubbleProps) {
   const [copied, setCopied] = useState(false);
-  const { speaking, loadingAudio, toggleSpeak } = useStudioSpeaker(speechRate);
+  const { speaking, loadingAudio, supported, toggleSpeak } = useStudioSpeaker(speechRate);
 
   async function handleCopy() {
     try {
@@ -39,7 +40,7 @@ export function ResultHeroBubble({
   }
 
   function handleSpeak() {
-    void toggleSpeak(resultText);
+    toggleSpeak(resultText);
   }
 
   return (
@@ -57,38 +58,15 @@ export function ResultHeroBubble({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 lg:gap-2 max-w-full">
-          <button
-            type="button"
+          <ReadAloudButton
+            speaking={speaking}
+            loading={loadingAudio}
+            supported={supported}
             onClick={handleSpeak}
-            aria-label={speaking || loadingAudio ? 'Stop reading result aloud' : 'Listen to result'}
-            data-testid="listen-btn"
-            className={`bubbly-btn inline-flex items-center gap-1.5 rounded-full px-3 lg:px-3.5 py-1.5 text-[11px] lg:text-xs font-bold border border-white cursor-pointer ${
-              speaking || loadingAudio
-                ? 'caramel-gloss text-white'
-                : 'bg-white/80 hover:bg-white text-[#362419]'
-            }`}
-          >
-            {loadingAudio ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : speaking ? (
-              <Square className="h-3.5 w-3.5" />
-            ) : (
-              <Volume2 className="h-3.5 w-3.5 text-[#B86228]" />
-            )}
-            <span>
-              {loadingAudio
-                ? lang === 'bn'
-                  ? UI_COPY.loadingVoice.bn
-                  : UI_COPY.loadingVoice.en
-                : speaking
-                  ? lang === 'bn'
-                    ? UI_COPY.stopListening.bn
-                    : UI_COPY.stopListening.en
-                  : lang === 'bn'
-                    ? UI_COPY.listen.bn
-                    : UI_COPY.listen.en}
-            </span>
-          </button>
+            lang={lang}
+            testId="listen-btn"
+            ariaLabel={speaking ? 'Stop reading converted result aloud' : 'Read aloud converted result'}
+          />
 
           <button
             type="button"

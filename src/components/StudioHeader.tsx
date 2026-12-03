@@ -129,7 +129,7 @@ export function StudioHeader({
               <div
                 role="dialog"
                 aria-label="Studio preferences"
-                className="glass-panel absolute right-0 mt-2.5 w-[min(18rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] p-4 z-50 text-left"
+                className="glass-panel !bg-[#FFF9F2]/96 backdrop-blur-xl absolute right-0 mt-2.5 w-[min(19rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] p-4 z-50 text-left shadow-xl"
               >
                 <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#362419]/10">
                   <span className="text-sm font-bold text-[#362419]">Studio Preferences</span>
@@ -172,10 +172,11 @@ export function StudioHeader({
                     <button
                       type="button"
                       onClick={toggleSampleVoice}
-                      className="mt-2 flex w-full items-center justify-between rounded-2xl bg-[#FFF3E0]/85 hover:bg-[#FFF3E0] px-3 py-1.5 text-[11px] font-bold text-[#B86228] border border-white cursor-pointer"
+                      data-testid="sample-voice-btn"
+                      className="mt-2 flex w-full items-center justify-between gap-2 rounded-2xl bg-[#FFF3E0]/90 hover:bg-[#FFF3E0] px-3 py-1.5 text-left text-[11px] font-bold text-[#B86228] border border-white cursor-pointer"
                     >
-                      <span>Reading Voice: Studio Narrator</span>
-                      <span className="inline-flex items-center gap-1">
+                      <span className="truncate">Voice: Alex · Studio Narrator</span>
+                      <span className="inline-flex items-center gap-1 shrink-0">
                         {samplePlaying ? <Square className="h-3 w-3" /> : <Volume2 className="h-3.5 w-3.5" />}
                         <span>{samplePlaying ? 'Stop' : 'Sample'}</span>
                       </span>

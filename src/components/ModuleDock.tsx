@@ -8,6 +8,7 @@ import {
   MessagesSquare,
   FileText,
   BookOpen,
+  Clapperboard,
   ClipboardCheck,
 } from 'lucide-react';
 import { LanguageMode, ModuleId } from '../types/studio';
@@ -23,6 +24,7 @@ const MODULE_ORDER: ModuleId[] = [
   'dialogue',
   'composition',
   'story',
+  'creative',
   'exam',
 ];
 
@@ -36,6 +38,7 @@ const MODULE_ICONS: Record<ModuleId, typeof MessageSquareQuote> = {
   dialogue: MessagesSquare,
   composition: FileText,
   story: BookOpen,
+  creative: Clapperboard,
   exam: ClipboardCheck,
 };
 

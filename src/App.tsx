@@ -16,12 +16,14 @@ import { SuffixPrefixModule } from './components/modules/SuffixPrefixModule';
 import { PartsOfSpeechModule } from './components/modules/PartsOfSpeechModule';
 import { VerbChangingModule } from './components/modules/VerbChangingModule';
 import { WriterModule } from './components/modules/WriterModule';
+import { CreativeDirectorModule } from './components/modules/CreativeDirectorModule';
 import { MockExamModule } from './components/modules/MockExamModule';
 import {
   DEFAULT_STUDIO_SETTINGS,
   StudioPrefsContext,
   normalizeStudioSettings,
 } from './context/StudioPrefsContext';
+import { stopAllStudioSpeech } from './utils/studioSpeech';
 
 const INITIAL_INPUTS: Record<ModuleId, string> = {
   narration: MODULE_META.narration.examples[0],
@@ -33,6 +35,7 @@ const INITIAL_INPUTS: Record<ModuleId, string> = {
   dialogue: MODULE_META.dialogue.examples[0],
   composition: MODULE_META.composition.examples[0],
   story: MODULE_META.story.examples[0],
+  creative: MODULE_META.creative.examples[0],
   exam: MODULE_META.exam.examples[0],
 };
 
@@ -150,7 +153,10 @@ export default function App() {
 
       <ModuleDock
         activeModule={activeModule}
-        onSelectModule={setActiveModule}
+        onSelectModule={(mod) => {
+          stopAllStudioSpeech();
+          setActiveModule(mod);
+        }}
         lang={lang}
       />
 
@@ -186,6 +192,7 @@ export default function App() {
             lang={lang}
             autoSolve={autoSolve}
             onToggleAutoSolve={() => setAutoSolve((prev) => !prev)}
+            speechRate={settings.speechRate}
             onSaveHistory={(i, o, m) => handleSaveHistory('morpheme', i, o, m)}
           />
         )}
@@ -197,6 +204,7 @@ export default function App() {
             lang={lang}
             autoSolve={autoSolve}
             onToggleAutoSolve={() => setAutoSolve((prev) => !prev)}
+            speechRate={settings.speechRate}
             onSaveHistory={(i, o, m) => handleSaveHistory('pos', i, o, m)}
           />
         )}
@@ -208,6 +216,7 @@ export default function App() {
             lang={lang}
             autoSolve={autoSolve}
             onToggleAutoSolve={() => setAutoSolve((prev) => !prev)}
+            speechRate={settings.speechRate}
             onSaveHistory={(i, o, m) => handleSaveHistory('verbs', i, o, m)}
           />
         )}
@@ -229,11 +238,22 @@ export default function App() {
           />
         )}
 
+        {activeModule === 'creative' && (
+          <CreativeDirectorModule
+            topic={inputs.creative}
+            onTopicChange={(val) => updateModuleInput('creative', val)}
+            lang={lang}
+            speechRate={settings.speechRate}
+            onSaveHistory={(i, o, m) => handleSaveHistory('creative', i, o, m)}
+          />
+        )}
+
         {activeModule === 'exam' && (
           <MockExamModule
             titleInput={inputs.exam}
             onTitleChange={(val) => updateModuleInput('exam', val)}
             lang={lang}
+            speechRate={settings.speechRate}
             onSaveHistory={(i, o, m) => handleSaveHistory('exam', i, o, m)}
           />
         )}

@@ -756,6 +756,246 @@ function buildStoryWriting(params: {
   };
 }
 
+interface ExpositoryProfile {
+  match: RegExp;
+  title?: string;
+  paragraphs: string[];
+  keyPhrases: string[];
+  bengaliNote: string;
+}
+
+const EXPOSITORY_TOPIC_PROFILES: ExpositoryProfile[] = [
+  {
+    match: /^(our|human|the)\s+life\b|\bmeaning\s+of\s+life\b/i,
+    title: 'Our Life',
+    paragraphs: [
+      'Human life is a remarkable, unrepeatable journey shaped by the choices we make, the relationships we nurture, and the curiosity with which we greet each morning. Rather than merely passing through days in a routine, living thoughtfully means recognizing how fragile and precious every waking hour truly is.',
+      'Throughout childhood, youth, and adulthood, experiences of both joy and hardship teach us resilience, empathy, and self-awareness. Meaningful work, honest friendships, and kindness toward neighbors give ordinary days lasting warmth and direction, reminding us that personal fulfillment grows strongest when shared with others.',
+      'Healthy habits of mind and body allow us to face unexpected challenges with steadiness instead of fear. Setting aside time to read, reflect, listen patiently, and care for our physical well-being keeps our energy renewed and prevents modern distractions from crowding out what genuinely matters.',
+      'Ultimately, the true measure of our existence lies not in possessions accumulated, but in the wisdom we gain and the positive mark we leave on the world around us. When guided by integrity, gratitude, and quiet purpose, every stage of living becomes both rewarding and deeply significant.',
+    ],
+    keyPhrases: ['unrepeatable journey', 'empathy and resilience', 'quiet purpose', 'lasting warmth'],
+    bengaliNote: 'বিষয়: Our Life — জীবনের অর্থ, অভিজ্ঞতা, দায়িত্ববোধ ও মানবিক মূল্যবোধ নিয়ে মৌলিক গদ্য।',
+  },
+  {
+    match: /\bstudent\s+life\b/i,
+    title: 'Student Life',
+    paragraphs: [
+      'Student life is the golden seedtime of human development, when young minds gather knowledge, discover hidden talents, and build the moral habits that guide their adulthood. Free from the heaviest financial burdens of later years, learners have a rare window to question boldly, read widely, and experiment under the mentorship of dedicated teachers.',
+      'A student’s primary responsibility goes far beyond memorizing textbooks solely to pass examinations. Attentiveness in class, regular revision, and participation in debates, science clubs, sports, and cultural activities train the mind to think independently and collaborate gracefully with peers from diverse backgrounds.',
+      'At the same time, discipline and balanced time management protect students from falling behind or burning out before crucial tests. Respecting parents, obeying school rules, choosing honest companions, and limiting aimless screen hours allow young learners to protect their focus while keeping body and spirit refreshed.',
+      'Because today’s classrooms nurture tomorrow’s physicians, teachers, engineers, and civic leaders, how wisely a student spends these formative years shapes the future of an entire nation. Embracing curiosity alongside responsibility turns student years into a proud foundation for lifelong achievement and service.',
+    ],
+    keyPhrases: ['golden seedtime', 'independent thinking', 'balanced discipline', 'lifelong achievement'],
+    bengaliNote: 'বিষয়: Student Life — ছাত্রজীবনের শিক্ষা, শৃঙ্খলা, সহশিক্ষা কার্যক্রম ও ভবিষ্যৎ প্রস্তুতি নিয়ে লেখা।',
+  },
+  {
+    match: /\bduties\s+of\s+a\s+student\b/i,
+    title: 'Duties of a Student',
+    paragraphs: [
+      'The primary duty of a student is the sincere pursuit of knowledge through curiosity, regular study, and steady intellectual honesty. Since youth is the period best suited for absorbing new skills and forming lifelong habits, neglecting lessons during school or college leaves gaps that are hard to repair later.',
+      'Equally important are moral discipline, punctuality, and sincere respect toward teachers, parents, and elders. Simple daily virtues—such as speaking politely, keeping promises, helping weaker classmates, and caring for school property—shape a student’s character just as strongly as high grades on a report card.',
+      'Outside the study table, students also carry meaningful social responsibilities toward their neighborhoods and country. They can join cleanliness campaigns, plant roadside saplings, promote literacy among underprivileged children, and raise public awareness about hygiene, traffic safety, and environmental care.',
+      'Maintaining good physical health through nutritious food, sufficient sleep, and outdoor games completes a student’s balanced routine. By uniting academic diligence with integrity and civic concern, young learners grow into dependable citizens ready to strengthen society.',
+    ],
+    keyPhrases: ['pursuit of knowledge', 'intellectual honesty', 'civic responsibility', 'dependable citizens'],
+    bengaliNote: 'বিষয়: Duties of a Student — পড়াশোনা, নৈতিকতা, শৃঙ্খলা ও সামাজিক দায়িত্বের বিশদ বিবরণ।',
+  },
+  {
+    match: /\breading\s+books\b|\bvalue\s+of\s+reading\b|\bbooks\b/i,
+    title: 'Importance of Reading Books',
+    paragraphs: [
+      'Books are among humanity’s quietest yet most powerful inventions, preserving centuries of discovery, poetry, history, and wisdom between two covers. Whenever a reader opens a well-written page, barriers of distance and time dissolve, allowing a student in any quiet room to converse with great thinkers from every age.',
+      'Unlike rapid social-media feeds that fragment attention into fleeting seconds, sustained reading trains the brain to concentrate deeply, follow complex arguments, and expand vocabulary naturally. Fiction awakens empathy by letting us step inside another person’s hopes and struggles, while science, biography, and history sharpen analytical judgment.',
+      'Developing a daily reading habit also offers steady comfort during moments of stress, loneliness, or uncertainty. Even twenty calm minutes with a good book before sleep lowers mental fatigue, sparks fresh creative ideas, and strengthens written expression across every academic subject.',
+      'In an era crowded with noisy digital distractions, cultivating love for libraries and personal bookshelves remains indispensable. A society that reads thoughtfully grows more tolerant, inventive, and capable of solving real-world problems with wisdom.',
+    ],
+    keyPhrases: ['sustained concentration', 'analytical judgment', 'silent companions', 'lifelong curiosity'],
+    bengaliNote: 'বিষয়: Importance of Reading Books — বই পড়ার অভ্যাস, মনোযোগ, সহমর্মিতা ও জ্ঞানার্জনের গুরুত্ব।',
+  },
+  {
+    match: /\btree\s+plantation\b|\bimportance\s+of\s+trees\b/i,
+    title: 'Tree Plantation',
+    paragraphs: [
+      'Trees are the silent guardians of Earth’s living balance, purifying the air we breathe while sheltering countless birds, insects, and woodland creatures. Through photosynthesis, green leaves absorb carbon dioxide and release fresh oxygen, making healthy forests essential for every living breath on the planet.',
+      'Beyond sustaining breathable air, dense tree roots anchor fertile topsoil firmly in place, reducing devastating river erosion, landslides, and flash floods during heavy monsoon storms. In rural villages and crowded concrete cities alike, leafy canopies cool scorching summer streets, soften harsh winds, and supply nutritious fruits, timber, honey, and natural medicines.',
+      'Unfortunately, rapid urbanization and reckless logging have stripped vast green belts bare, intensifying extreme heatwaves and erratic rainfall. Reversing this damage requires coordinated tree plantation drives along highways, schoolyards, riverbanks, and household courtyards—especially at the start of the rainy season when saplings take root most easily.',
+      'Planting a sapling takes only a few minutes, yet protecting it with fencing, water, and care creates shade and ecological stability for decades to come. Making tree plantation a shared civic commitment ensures a cooler, greener, and healthier home for future generations.',
+    ],
+    keyPhrases: ['photosynthesis', 'topsoil protection', 'ecological stability', 'green canopy'],
+    bengaliNote: 'বিষয়: Tree Plantation — বৃক্ষরোপণের পরিবেশগত উপকারিতা, জলবায়ু সুরক্ষা ও সামাজিক দায়িত্ব।',
+  },
+  {
+    match: /\brainy\s+day\b/i,
+    title: 'A Rainy Day',
+    paragraphs: [
+      'A rainy day arrives with dark, billowing clouds that drift across the horizon and replace harsh afternoon glare with a cool, silvery twilight. Moments later, gentle raindrops tap softly on tin roofs, windowpanes, and broad green banana leaves before turning into a steady rhythmic downpour.',
+      'Outdoors, lanes glisten with puddles, frogs chorus joyfully near ponds, and pedestrians hurry beneath colorful umbrellas with rolled trousers and cautious steps. For schoolchildren, unexpected rain often feels like a small festival—launching folded paper boats along courtyard streams and watching raindrops ripple across muddy fields.',
+      'At the same time, heavy monsoon rain brings real hardship to day laborers, street vendors, and low-lying neighborhoods where waterlogged roads slow traffic to a crawl. Poor families working outdoors lose precious daily wages whenever storms persist from morning until dusk.',
+      'Inside warm homes, families gather over hot khichuri, tea, and quiet conversation while listening to the soothing patter against the glass. When evening finally clears the air and washes dust from every leaf, a rainy day leaves nature refreshed and every memory touched with calm nostalgia.',
+    ],
+    keyPhrases: ['silvery twilight', 'rhythmic downpour', 'paper boats', 'refreshed landscape'],
+    bengaliNote: 'বিষয়: A Rainy Day — বর্ষার দিনের প্রকৃতি, আনন্দ, জনজীবনের ভোগান্তি ও ঘরোয়া আবহের বর্ণনা।',
+  },
+  {
+    match: /\bearly\s+rising\b|\bmorning\s+walk\b/i,
+    title: 'Early Rising',
+    paragraphs: [
+      'Early rising is the simple yet transformative practice of waking at dawn before the rush and noise of the day begin. In those tranquil morning hours, the air feels crisp and unpolluted, golden sunlight edges the horizon, and birdsong fills quiet neighborhoods with gentle energy.',
+      'People who wake early gain valuable unhurried minutes for light stretching, brisk walking, deep breathing, or a calm breakfast without frantic clock-watching. Students who review challenging lessons in the morning often find their minds sharper and far less distracted than late at night when exhaustion clouds memory.',
+      'Consistency in waking at a fixed early hour also aligns the body’s internal clock, encouraging deeper sleep at night and steadier digestion and mood throughout the week. Rather than scrambling behind deadlines, early risers organize priorities calmly and complete demanding tasks well ahead of evening.',
+      'Over months and years, those quiet morning hours quietly compound into stronger health, better academic focus, and calmer decision-making. Adopting early rising requires only steady willpower for a couple of weeks before turning into one of life’s most rewarding habits.',
+    ],
+    keyPhrases: ['tranquil dawn', 'circadian rhythm', 'unhurried focus', 'compounding discipline'],
+    bengaliNote: 'বিষয়: Early Rising — ভোরবেলা ঘুম থেকে ওঠার শারীরিক, মানসিক ও একাডেমিক উপকারিতা।',
+  },
+  {
+    match: /\bscience\s+in\s+everyday\s+life\b|\bmodern\s+science\b/i,
+    title: 'Science in Everyday Life',
+    paragraphs: [
+      'From the instant an alarm rings on a smartphone to the purified water flowing from a kitchen tap, modern science quietly supports nearly every routine of daily life. Electricity illuminates classrooms and hospitals, refrigeration preserves nutritious food, and high-speed internet connects students across continents in fractions of a second.',
+      'In medicine and public health, scientific breakthroughs such as vaccines, diagnostic imaging, antibiotics, and clean surgical tools have doubled human life expectancy and relieved suffering that once seemed incurable. Modern agriculture likewise relies on soil testing, improved seeds, and efficient irrigation to feed growing populations reliably.',
+      'Transportation and engineering have shrunk daunting distances into comfortable journeys through electric trains, fuel-efficient aircraft, and weather-forecasting satellites that warn coastal communities ahead of cyclones. Even household appliances liberate countless hours once spent on heavy manual chores, opening time for study, creativity, and family life.',
+      'Yet technology demands wise ethical stewardship so that industrial emissions, electronic waste, and digital overdependence do not harm society or nature. Used responsibly, science remains our most dependable ally in building safer, healthier, and more humane communities.',
+    ],
+    keyPhrases: ['medical breakthroughs', 'clean energy', 'ethical stewardship', 'global connectivity'],
+    bengaliNote: 'বিষয়: Science in Everyday Life — দৈনন্দিন জীবন, চিকিৎসা, কৃষি ও যোগাযোগে বিজ্ঞানের অবদান।',
+  },
+  {
+    match: /\bdigital\s+bangladesh\b|\bsmart\s+(bangladesh|future)\b/i,
+    title: 'Digital Bangladesh & Smart Future',
+    paragraphs: [
+      'Digital Bangladesh and the vision of a smart, knowledge-driven society represent a major leap toward transparent governance, inclusive education, and technology-powered economic growth. High-speed fiber networks and widespread mobile connectivity have brought banking, utility billing, exam results, and public records within easy reach of rural and urban citizens alike.',
+      'For young learners and entrepreneurs, digital infrastructure opens unprecedented doors to global freelancing, software engineering, e-commerce, and interactive online classrooms. Talented youth in small towns can now learn modern coding, design, and data skills and contribute directly to international projects without leaving their hometowns.',
+      'Public institutions also run more efficiently when paper bottlenecks give way to searchable digital portals, telemedicine clinics, and precision weather advisories for farmers. Online portals reduce needless travel, limit delays, and make vital civic information easier for every citizen to verify.',
+      'Sustaining a truly smart future now depends on strengthening cybersecurity, expanding affordable rural broadband, and updating practical technical education. When digital tools reach every classroom fairly, innovation becomes a bridge to shared prosperity across the nation.',
+    ],
+    keyPhrases: ['inclusive connectivity', 'e-governance', 'digital literacy', 'shared prosperity'],
+    bengaliNote: 'বিষয়: Digital Bangladesh & Smart Future — ডিজিটাল সেবা, যুবসমাজের কর্মসংস্থান ও স্মার্ট ভবিষ্যৎ।',
+  },
+  {
+    match: /\bvalue\s+of\s+time\b|\bpunctuality\b/i,
+    title: 'Value of Time',
+    paragraphs: [
+      'Time is the rarest currency in human existence because, unlike lost money or broken tools, a spent minute can never be earned back. Every person—rich or modest, young or old—receives the exact same twenty-four hours each day, yet how wisely those hours are invested determines the gap between regret and achievement.',
+      'Procrastination silently steals bright opportunities by convincing us that tomorrow will always be less busy than today. When students postpone revision until the night before examinations, anxiety replaces genuine understanding; conversely, breaking big goals into calm daily study blocks builds effortless confidence.',
+      'History’s greatest scientists, writers, and community builders respected schedules strictly, balancing focused labor with restorative rest. Keeping a simple daily plan, arriving punctually for appointments, and guarding attention from pointless distractions multiply what a single week can accomplish.',
+      'Learning to treasure time early in life does not mean rushing anxiously through every hour, but choosing each activity deliberately. Those who honor small moments reliably build extraordinary, purposeful lives.',
+    ],
+    keyPhrases: ['irreplaceable resource', 'overcoming procrastination', 'punctual habits', 'deliberate living'],
+    bengaliNote: 'বিষয়: Value of Time — সময়ের সদ্ব্যবহার, নিয়মানুবর্তিতা ও দীর্ঘসূত্রিতা বর্জনের গুরুত্ব।',
+  },
+  {
+    match: /\benvironment\s+pollution\b|\bclimate\s+change\b|\bglobal\s+warming\b/i,
+    paragraphs: [
+      'Environmental pollution and rapid climate warming stand among the most urgent challenges facing modern ecosystems and human health. Unfiltered factory smoke, heavy vehicle exhaust, untreated industrial wastewater, and single-use plastics steadily contaminate the air, rivers, and fertile soil on which every community depends.',
+      'When greenhouse gases trap excess heat in the atmosphere, glaciers melt faster, sea levels creep upward along low-lying coasts, and seasons swing unpredictably between prolonged droughts and destructive floods. Respiratory illnesses, unsafe drinking water, and declining crop yields hurt vulnerable families hardest.',
+      'Meaningful solutions require both strong environmental regulations and everyday shifts in personal habits. Expanding solar and wind power, enforcing factory filtration, building reliable public transit, recycling plastics, and protecting urban wetlands can dramatically cut emissions within a single generation.',
+      'Every citizen contributes whenever they conserve electricity, plant native trees, refuse disposable packaging, and hold institutions accountable. Safeguarding Earth’s fragile balance today is an essential duty we owe to every generation yet to come.',
+    ],
+    keyPhrases: ['greenhouse emissions', 'renewable energy', 'ecosystem preservation', 'sustainable action'],
+    bengaliNote: 'বিষয়: পরিবেশ দূষণ ও জলবায়ু পরিবর্তন — কারণ, ক্ষতিকর প্রভাব এবং কার্যকর সমাধান।',
+  },
+  {
+    match: /\baim\s+in\s+life\b|\bfuture\s+plan\b/i,
+    title: 'My Aim in Life',
+    paragraphs: [
+      'A clear aim in life acts like a steady compass for a traveler crossing an open sea, giving every daily effort direction and meaning. Without a defined goal, energy scatters across shifting impulses; with a thoughtful purpose, even ordinary study routines feel connected to a rewarding future.',
+      'Choosing a worthy ambition begins with honest reflection on one’s natural strengths, curiosities, and how best to serve society. Whether a student aspires to heal patients as a physician, inspire classrooms as a teacher, design resilient bridges as an engineer, or build honest enterprises, true fulfillment comes from uniting personal passion with public benefit.',
+      'Merely dreaming about success achieves nothing unless backed by consistent preparation, patience after setbacks, and willingness to learn from mentors. Setting clear milestones, mastering core subjects, and practicing strong communication turn distant hopes into realistic stepping stones.',
+      'As years unfold, staying adaptable while keeping core values intact ensures that an ambition matures gracefully. When hard work walks hand in hand with sincere service, any noble aim in life becomes genuinely attainable.',
+    ],
+    keyPhrases: ['steady compass', 'public service', 'consistent preparation', 'attainable ambition'],
+    bengaliNote: 'বিষয়: Aim in Life — জীবনের লক্ষ্য নির্ধারণ, প্রস্তুতি ও সমাজসেবার সমন্বয়।',
+  },
+];
+
+function buildDynamicTopicParagraphs(
+  cleanTopic: string,
+  title: string,
+  tone: WriterTone,
+): { paragraphs: string[]; keyPhrases: string[] } {
+  const lower = cleanTopic.toLowerCase();
+  const startsWithPossessiveOrPlural =
+    /^(our|my|your|their|his|her|the|duties|benefits|uses|merits|effects|causes|problems|importance|advantages|rights|wonders)\b/i.test(
+      cleanTopic,
+    );
+  const subjectRef = startsWithPossessiveOrPlural ? lower : title;
+  const isPlural = /^(duties|benefits|uses|merits|effects|causes|problems|advantages|rights|wonders|books|trees|students|habits)\b/i.test(
+    cleanTopic,
+  );
+  const copula = isPlural ? 'are' : 'is';
+
+  // Semantic topic detection so custom topics read authentically, never like boilerplate
+  if (/\b(pollution|jam|crisis|problem|poverty|corruption|unemployment|flood|disaster|danger|abuse|addiction)\b/i.test(lower)) {
+    return {
+      paragraphs: [
+        `${title} ${copula} a pressing real-world challenge that directly disrupts public well-being, economic stability, and everyday peace of mind. Behind its visible symptoms lie practical causes—rapid urban growth, weak enforcement of rules, and lack of coordinated civic awareness—that require honest examination rather than brief neglect.`,
+        `When left unaddressed, the effects ripple swiftly through schools, workplaces, and households alike, wasting valuable hours, straining healthcare or family budgets, and lowering overall quality of life. Vulnerable citizens and students trying to focus on daily responsibilities often bear the heaviest burden.`,
+        `Addressing ${subjectRef} effectively demands practical reforms paired with responsible citizen participation. Modern planning, transparent accountability, stricter public safeguards, and targeted educational campaigns can steadily turn troubling conditions into manageable systems.`,
+        `Lasting progress arrives when institutions and ordinary citizens act together with patience and determination. By confronting root causes thoughtfully today, communities pave the way for safer, fairer, and healthier living tomorrow.`,
+      ],
+      keyPhrases: ['root causes', 'civic accountability', 'practical reform', 'sustainable solution'],
+    };
+  }
+
+  if (/\b(morning|evening|night|winter|summer|spring|monsoon|autumn|fair|journey|picnic|visit|festival|day|holiday|village|city|river|garden|forest)\b/i.test(lower)) {
+    return {
+      paragraphs: [
+        `${title} carries a vivid sensory atmosphere filled with shifting light, distinctive sounds, and memorable scenes of everyday human life. From the first quiet moments to the busiest hours, every corner reveals small details—rustling trees, lively conversations, and changing skies—that stay etched in memory long afterward.`,
+        `People experience such occasions in varied ways depending on where they live and work: children greet the scene with playful energy, travelers pause to admire fresh sights, and families find welcoming moments to slow down and reconnect.`,
+        `At the same time, nature and community life interact closely throughout ${subjectRef}, reminding observers how deeply environment, culture, and daily routines depend on one another. Simple moments shared outdoors often bring greater clarity and joy than expensive entertainment.`,
+        `Long after the hours pass, reflecting on ${subjectRef} leaves behind calm gratitude and sharper appreciation for the beauty woven into ordinary surroundings.`,
+      ],
+      keyPhrases: ['vivid atmosphere', 'memorable scenes', 'shared moments', 'quiet gratitude'],
+    };
+  }
+
+  if (/\b(computer|internet|mobile|phone|ai|artificial intelligence|robot|technology|space|satellite|electricity|solar|energy|media|cinema|television)\b/i.test(lower)) {
+    return {
+      paragraphs: [
+        `${title} has reshaped how modern societies communicate, solve technical problems, learn new skills, and organize work across vast distances. Ideas and tasks that once demanded days of manual effort now unfold within seconds through smart engineering and interconnected networks.`,
+        `In classrooms, clinics, research labs, and creative studios, thoughtful application expands access to expertise and boosts productivity dramatically. Students gain instant study tools, doctors consult across regions, and small creators reach global audiences effortlessly.`,
+        `Yet rapid innovation also brings fresh responsibilities, including privacy protection, digital literacy, screen balance, and verifying reliable facts against misinformation. Treating powerful tools thoughtfully prevents convenience from eroding human judgment and genuine connection.`,
+        `When guided by strong ethics and equitable access, ${subjectRef} continues opening remarkable frontiers for learning, sustainability, and shared human progress.`,
+      ],
+      keyPhrases: ['smart engineering', 'digital literacy', 'ethical balance', 'global access'],
+    };
+  }
+
+  if (/\b(friendship|family|mother|father|teacher|honesty|truth|discipline|kindness|courage|patience|charity|patriotism|health|sport|exercise|hobby|music|art|education|knowledge)\b/i.test(lower)) {
+    return {
+      paragraphs: [
+        `${title} ${copula} a quiet cornerstone of strong character, enriching both personal well-being and the harmony of an entire community. Rather than standing apart as an abstract ideal, it reveals its true worth through everyday actions—how we listen, keep our word, and treat people when nobody is watching.`,
+        `Developing genuine appreciation for ${subjectRef} strengthens emotional steadiness, deepens empathy, and encourages thoughtful choices during difficult moments. Both young learners and experienced adults rely on these enduring qualities to overcome setbacks with grace.`,
+        `Cultivating such strength begins with consistent small practices at home, in classrooms, and among close companions. Honest guidance from mentors combined with daily self-reflection turns admirable principles into natural second nature.`,
+        `Over a lifetime, communities grounded in ${subjectRef} become noticeably warmer, more trustworthy, and far more resilient in the face of change.`,
+      ],
+      keyPhrases: ['quiet cornerstone', 'everyday integrity', 'emotional steadiness', 'resilient community'],
+    };
+  }
+
+  // General intelligent topic-aware expository prose (never tautological like "Our life is part of life")
+  const toneIntro =
+    tone === 'Creative'
+      ? `Every thoughtful observer eventually pauses to reflect closely on ${subjectRef}, discovering layers of meaning, human effort, and quiet beauty beneath the surface.`
+      : tone === 'Academic'
+        ? `Examining ${subjectRef} from historical, social, and practical perspectives reveals how deeply it influences human progress and everyday decision-making.`
+        : tone === 'Simple'
+          ? `Understanding ${subjectRef} helps students and families think clearly, learn practical lessons, and act wisely in everyday situations.`
+          : `Looking closely at ${subjectRef} highlights practical insights about human experience, responsibility, and thoughtful growth.`;
+
+  return {
+    paragraphs: [
+      toneIntro,
+      `Across classrooms, workplaces, and neighborhoods, real engagement with ${subjectRef} encourages curiosity, strengthens critical judgment, and connects abstract ideas with concrete action. Observing real examples helps learners see cause and effect clearly rather than relying on vague assumptions.`,
+      `Meaningful progress in this area comes from steady attention, honest dialogue, and a willingness to balance personal goals with the welfare of others. When challenges arise, thoughtful preparation and cooperation turn uncertainty into productive learning.`,
+      `Ultimately, reflecting carefully on ${subjectRef} broadens outlook, nurtures wisdom, and equips individuals to contribute positively and thoughtfully to the world around them.`,
+    ],
+    keyPhrases: ['concrete action', 'critical judgment', 'thoughtful preparation', 'broadened outlook'],
+  };
+}
+
 export function generateLocalWriting(params: {
   kind: 'paragraph' | 'dialogue' | 'composition' | 'story';
   topic: string;
@@ -764,7 +1004,9 @@ export function generateLocalWriting(params: {
   customCount?: number;
   speakers?: string;
 }): WriterResult {
-  const cleanTopic = params.topic.trim() || (params.kind === 'story' ? 'A Liar Shepherd Boy' : 'Importance of Reading Books');
+  const cleanTopic =
+    params.topic.trim() ||
+    (params.kind === 'story' ? 'A Liar Shepherd Boy' : 'Importance of Reading Books');
   const title = titleCase(cleanTopic);
 
   if (params.kind === 'story') {
@@ -809,29 +1051,17 @@ export function generateLocalWriting(params: {
     };
   }
 
-  const opener =
-    params.tone === 'Academic'
-      ? `${title} represents a foundational pillar of intellectual growth and modern civic responsibility.`
-      : params.tone === 'Creative'
-        ? `Like a gentle lantern illuminating an unfamiliar path, ${cleanTopic} brings warmth, clarity, and direction to our everyday world.`
-        : params.tone === 'Simple'
-          ? `${title} is very important in our daily life and learning.`
-          : `${title} is an essential aspect of a purposeful and well-balanced life.`;
+  const matchedProfile = EXPOSITORY_TOPIC_PROFILES.find((p) => p.match.test(cleanTopic));
+  const resolvedTitle = matchedProfile?.title || title;
+  const dynamicContent = matchedProfile
+    ? { paragraphs: matchedProfile.paragraphs, keyPhrases: matchedProfile.keyPhrases }
+    : buildDynamicTopicParagraphs(cleanTopic, resolvedTitle, params.tone);
 
-  const sentencePool: string[] = [
-    opener,
-    `It broadens our perspective, sharpens critical thinking, and encourages positive habits that remain valuable long after school years end.`,
-    `Students and working professionals alike benefit tremendously when they devote regular time to understanding ${cleanTopic}.`,
-    `In classrooms and communities around the world, people who engage thoughtfully with this subject demonstrate stronger problem-solving skills and deeper empathy.`,
-    `Furthermore, cultivating awareness of ${cleanTopic} nurtures patience, improves communication, and builds quiet confidence during academic exams and real-world decisions.`,
-    `Applying these principles does not require extraordinary resources; rather, it grows from consistent daily effort and curiosity.`,
-    `Small, intentional steps—paired with responsible guidance—can transform ordinary routines into meaningful, lasting achievements.`,
-    `At the same time, balancing enthusiasm with thoughtful discipline ensures that progress remains sustainable and ethical.`,
-    `When young learners discuss ${cleanTopic} openly with mentors and peers, they discover practical ways to turn ideas into helpful action.`,
-    `Looking toward the future, societies that prioritize these core values become wiser, more resilient, and better prepared for rapid change.`,
-    `Every individual has the opportunity to contribute positively by practicing mindfulness and steady improvement each day.`,
-    `Therefore, embracing ${cleanTopic} early in life empowers us all to build a brighter, kinder, and more informed community.`,
-  ];
+  const sentencePool = dynamicContent.paragraphs
+    .join(' ')
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   if (params.length === 'Custom' && params.customCount) {
     const body = fitToExactWordCount(
@@ -843,58 +1073,58 @@ export function generateLocalWriting(params: {
     const stats = countTextStats(body);
     return {
       kind: params.kind,
-      title,
+      title: resolvedTitle,
       body,
-      keyPhrases: ['well-balanced life', 'critical thinking', 'consistent daily effort', 'lasting achievements'],
-      bengaliNote: `${params.kind === 'composition' ? 'রচনা' : 'অনুচ্ছেদ'}: ${title} — ঠিক ${stats.wordCount} শব্দে সাজানো।`,
+      keyPhrases: dynamicContent.keyPhrases,
+      bengaliNote:
+        matchedProfile?.bengaliNote ??
+        `${params.kind === 'composition' ? 'রচনা' : 'অনুচ্ছেদ'}: ${resolvedTitle} — ঠিক ${stats.wordCount} শব্দে সাজানো।`,
       ...stats,
       source: 'local',
     };
   }
 
   if (params.kind === 'composition') {
-    // Plain continuous multi-paragraph prose without any section/point headings
-    const paraOne = `${opener} Whether viewed from the perspective of a student, an educator, or a responsible citizen, understanding ${cleanTopic} builds clarity of thought and purposeful action.`;
-    const paraTwo = `${sentencePool[1]} ${sentencePool[3]} ${sentencePool[4]}`;
-    const paraThree = `${sentencePool[5]} ${sentencePool[6]} ${sentencePool[7]}`;
-    const paraFour = `${sentencePool[8]} ${sentencePool[9]} ${sentencePool[11]}`;
-    const paraShortClosing = `${sentencePool[10]} ${sentencePool[11]}`;
-
+    const paras = dynamicContent.paragraphs;
     const sections =
       params.length === 'Short'
-        ? [paraOne, paraTwo, paraShortClosing]
+        ? [paras[0], paras[1] || paras[0], paras[paras.length - 1]]
         : params.length === 'Medium'
-          ? [paraOne, paraTwo, paraThree, paraShortClosing]
-          : [paraOne, paraTwo, paraThree, paraFour];
+          ? [paras[0], paras[1], paras[2] || paras[1], paras[paras.length - 1]]
+          : paras;
 
     const body = sections.join('\n\n');
     const stats = countTextStats(body);
     return {
       kind: 'composition',
-      title,
+      title: resolvedTitle,
       body,
-      keyPhrases: ['clarity of thought', 'consistent daily effort', 'lasting achievements', 'informed community'],
-      bengaliNote: `রচনা: ${title} — পয়েন্টের শিরোনাম ছাড়াই সাবলীল ও পূর্ণাঙ্গ গদ্য রচনা।`,
+      keyPhrases: dynamicContent.keyPhrases,
+      bengaliNote:
+        matchedProfile?.bengaliNote ??
+        `রচনা: ${resolvedTitle} — বিষয়ভিত্তিক সুবিন্যস্ত গদ্য রচনা।`,
       ...stats,
       source: 'local',
     };
   }
 
-  // Preset Paragraph
+  // Preset Paragraph: cohesive single flowing paragraph built from topic sentences
   const body =
     params.length === 'Short'
-      ? `${opener} ${sentencePool[1]} ${sentencePool[11]}`
+      ? [sentencePool[0], sentencePool[1], sentencePool[sentencePool.length - 1]].filter(Boolean).join(' ')
       : params.length === 'Medium'
-        ? `${opener} ${sentencePool[1]} ${sentencePool[2]} ${sentencePool[11]}`
-        : `${opener} ${sentencePool[1]} ${sentencePool[2]} ${sentencePool[4]} ${sentencePool[5]} ${sentencePool[11]}`;
+        ? sentencePool.slice(0, Math.min(6, sentencePool.length)).join(' ')
+        : sentencePool.slice(0, Math.min(9, sentencePool.length)).join(' ');
 
   const stats = countTextStats(body);
   return {
     kind: 'paragraph',
-    title,
+    title: resolvedTitle,
     body,
-    keyPhrases: ['well-balanced life', 'critical thinking', 'positive habits', 'real-world decisions'],
-    bengaliNote: `অনুচ্ছেদ: ${title} — ${params.tone} স্টাইলে লেখা সুবিন্যস্ত অনুচ্ছেদ।`,
+    keyPhrases: dynamicContent.keyPhrases,
+    bengaliNote:
+      matchedProfile?.bengaliNote ??
+      `অনুচ্ছেদ: ${resolvedTitle} — ${params.tone} স্টাইলে লেখা বিষয়ভিত্তিক অনুচ্ছেদ।`,
     ...stats,
     source: 'local',
   };
